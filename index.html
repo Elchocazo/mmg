@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión: Matemáticas Galácticas</title>
+    
+    <!-- --- INICIO DE LAS ADICIONES PARA PWA --- -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00d4ff">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <!-- --- FIN DE LAS ADICIONES PARA PWA --- -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700&display=swap');
+
+        /* --- TEMAS DE COLOR --- */
+        :root {
+            --bg-color: #0a0e27;
+            --primary-color: #00d4ff;
+            --secondary-color: #ff6b9d;
+            --accent-color: #ffd93d;
+            --text-color: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.1); /* Fondo claro para el tema azul */
+            --success-color: #6bcf7f;
+            --error-color: #e63946;
+            --locked-color: #555;
+            --hint-color: #feca57;
+        }
+
+        body.theme-red {
+            --primary-color: #ff4757;
+            --secondary-color: #ff6348;
+            --accent-color: #ffa502;
+            --card-bg: rgba(0, 0, 0, 0.4);
+            /* NUEVO: Fondo espacial para el tema rojo */
+            background-image: 
+                radial-gradient(ellipse at 10% 30%, rgba(255, 119, 48, 0.4), transparent 40%),
+                radial-gradient(circle at 90% 70%, rgba(255, 48, 79, 0.3), transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 71, 87, 0.2), transparent 60%),
+                radial-gradient(2px 2px at 20% 30%, #ffcccb, transparent), 
+                radial-gradient(2px 2px at 60% 70%, #ffa07a, transparent),
+                radial-gradient(1px 1px at 50% 50%, #ff6347, transparent);
+        }
+
+        body.theme-green {
+            --primary-color: #26de81;
+            --secondary-color: #20bf6b;
+            --accent-color: #fed330;
+            --card-bg: rgba(0, 0, 0, 0.4);
+            /* NUEVO: Fondo espacial para el tema verde */
+            background-image: 
+                radial-gradient(ellipse at top, rgba(46, 213, 115, 0.4), transparent 60%),
+                radial-gradient(circle at bottom right, rgba(0, 206, 201, 0.3), transparent 50%),
+                radial-gradient(ellipse at 20% 80%, rgba(32, 191, 107, 0.2), transparent 70%),
+                radial-gradient(2px 2px at 20% 30%, #90ee90, transparent), 
+                radial-gradient(2px 2px at 60% 70%, #98fb98, transparent),
+                radial-gradient(1px 1px at 50% 50%, #00ff7f, transparent);
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            /* Fondo por defecto para el tema azul */
+            background-image: radial-gradient(2px 2px at 20% 30%, white, transparent), radial-gradient(2px 2px at 60% 70%, white, transparent), radial-gradient(1px 1px at 50% 50%, white, transparent);
+            background-size: 300px 300px;
+            animation: stars-move 200s linear infinite;
+            transition: background-color 1s ease, color 1s ease, background-image 1s ease;
+        }
+
+        @keyframes stars-move { from { background-position: 0 0; } to { background-position: -3000px 3000px; } }
+
+        .container { max-width: 900px; margin: 0 auto; text-align: center; }
+
+        h1 { font-family: 'Bangers', cursive; font-size: 4rem; color: var(--accent-color); text-shadow: 3px 3px 0px var(--secondary-color); margin-bottom: 10px; letter-spacing: 2px; }
+        .subtitle { font-size: 1.2rem; color: var(--primary-color); margin-bottom: 30px; }
+
+        .stats-bar { background: var(--card-bg); border-radius: 15px; padding: 15px; margin-bottom: 30px; display: flex; justify-content: space-around; align-items: center; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .stat-item { display: flex; align-items: center; gap: 10px; }
+        .stat-icon { font-size: 1.5rem; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-color); }
+
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .planet-grid, .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        
+        .planet-grid { margin-bottom: 40px; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .card:hover { transform: translateY(-10px) scale(1.05); box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4); border-color: var(--primary-color); }
+        .card-icon { font-size: 3rem; margin-bottom: 15px; }
+        .card-title { font-family: 'Bangers', cursive; font-size: 1.5rem; color: var(--primary-color); }
+        .card-description { font-size: 0.9rem; color: #ccc; }
+
+        .problem-container { background: var(--card-bg); border-radius: 20px; padding: 40px; margin-bottom: 20px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        
+        #problem-text {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .vertical-problem {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 2.5rem;
+            color: var(--text-color);
+            letter-spacing: 2px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .vertical-problem .number {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .vertical-problem .operator-line {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .vertical-problem .operator {
+            margin-right: 10px;
+        }
+
+        .vertical-problem .line {
+            border-top: 2px solid var(--text-color);
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        #answer-input { width: 80%; max-width: 400px; padding: 15px; font-size: 2rem; text-align: center; border-radius: 10px; border: 2px solid var(--primary-color); background: rgba(255, 255, 255, 0.9); color: var(--bg-color); margin-bottom: 20px; }
+
+        .btn { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1.2rem; padding: 15px 30px; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; margin: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-primary { background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); color: var(--text-color); }
+        .btn-primary:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(0, 212, 255, 0.5); }
+        .btn-secondary { background: var(--card-bg); color: var(--primary-color); border: 2px solid var(--primary-color); }
+        .btn-secondary:hover { background: var(--primary-color); color: var(--bg-color); }
+        .btn-danger { background: var(--error-color); color: white; }
+        .btn-small { font-size: 1rem; padding: 8px 15px; margin: 5px; }
+        .btn-hint { background: var(--hint-color); color: var(--bg-color); }
+        .btn-hint:hover { background: #ffdb4d; transform: scale(1.05); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+        #feedback { min-height: 80px; margin-top: 20px; font-size: 1.5rem; font-weight: 700; display: flex; justify-content: center; align-items: center; }
+        .feedback-correct { color: var(--success-color); animation: flash-green 0.6s ease; }
+        .feedback-incorrect { color: var(--error-color); animation: shake 0.5s ease; }
+        @keyframes flash-green { 0%, 100% { background-color: transparent; } 50% { background-color: rgba(107, 207, 127, 0.3); border-radius: 15px;} }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); } 20%, 40%, 60%, 80% { transform: translateX(10px); } }
+        .omega-message { font-style: italic; color: var(--accent-color); margin-top: 10px; }
+
+        .meme-feedback-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .meme-feedback-container .emoji { font-size: 3rem; }
+        .meme-feedback-container .text { font-family: 'Bangers', cursive; font-size: 2rem; }
+
+        /* --- Estilos de Logros --- */
+        .achievement-card { position: relative; }
+        .achievement-card.locked { filter: grayscale(1) brightness(0.5); }
+        .achievement-card.locked .card-icon { font-size: 2rem; }
+        .achievement-card.locked .card-title, .achievement-card.locked .card-description { color: var(--locked-color); }
+        .achievement-card.locked .card-description::after { content: '???'; font-family: 'Bangers', cursive; }
+        .achievement-card.locked .card-description { font-size: 0.8rem; text-indent: -9999px; line-height: 0; }
+        .achievement-card.locked .card-description::after { text-indent: 0; line-height: initial; display: block; }
+        .achievement-card .lock-icon { position: absolute; top: 10px; right: 10px; font-size: 1.5rem; color: var(--locked-color); }
+        .achievement-card.unlocked .lock-icon { display: none; }
+
+        /* --- Notificación de Logro --- */
+        .achievement-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--accent-color), var(--secondary-color));
+            color: var(--bg-color);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            transform: translateX(400px);
+            transition: transform 0.5s ease-out;
+            z-index: 1000;
+            max-width: 300px;
+            text-align: left;
+        }
+        .achievement-notification.show { transform: translateX(0); }
+        .notification-title { font-family: 'Bangers', cursive; font-size: 1.5rem; }
+        .notification-desc { font-weight: 700; }
+
+        /* --- Estilos de Ajustes --- */
+        .settings-section { background: var(--card-bg); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .settings-section h3 { color: var(--primary-color); margin-top: 0; }
+        .theme-selector { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .theme-option { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease; }
+        .theme-option:hover { transform: scale(1.1); }
+        .theme-option.active { border-color: var(--text-color); box-shadow: 0 0 10px var(--text-color); }
+        .theme-blue { background: linear-gradient(45deg, #00d4ff, #ff6b9d); }
+        .theme-red { background: linear-gradient(45deg, #ff4757, #ff6348); }
+        .theme-green { background: linear-gradient(45deg, #26de81, #20bf6b); }
+        
+        .progress-bar-container { width: 100%; background-color: rgba(255,255,255,0.2); border-radius: 10px; margin-top: 5px;}
+        .progress-bar { height: 10px; background-color: var(--success-color); border-radius: 10px; width: 0%; transition: width 0.5s ease; }
+
+        /* --- Estilos del Modal --- */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .modal-content { background-color: var(--card-bg); margin: 15% auto; padding: 30px; border: 2px solid var(--primary-color); border-radius: 20px; width: 80%; max-width: 400px; text-align: center; backdrop-filter: blur(10px); }
+        .close-button { color: var(--text-color); float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-button:hover, .close-button:focus { color: var(--error-color); }
+        #new-profile-name-input { width: 90%; padding: 15px; font-size: 1.2rem; text-align: center; border-radius: 10px; border: 2px solid var(--primary-color); background: rgba(255, 255, 255, 0.9); color: var(--bg-color); margin-bottom: 20px; }
+        .modal-buttons { display: flex; justify-content: center; gap: 15px; }
+
+        /* --- Estilos de Mascotas --- */
+        .pet-display { font-size: 2.5rem; cursor: pointer; transition: transform 0.3s ease; }
+        .pet-display:hover { transform: scale(1.2) rotate(10deg); }
+        .pet-hatchery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; }
+        .pet-option { padding: 20px; border: 2px solid transparent; border-radius: 15px; cursor: pointer; transition: all 0.3s ease; }
+        .pet-option:hover { border-color: var(--primary-color); transform: scale(1.05); }
+        .pet-option.selected { border-color: var(--accent-color); background-color: rgba(255, 217, 61, 0.1); }
+        .pet-option .pet-emoji { font-size: 3rem; }
+        .pet-option .pet-name { font-family: 'Bangers', cursive; font-size: 1rem; color: var(--primary-color); }
+        
+        /* --- Estilos de Misiones Diarias --- */
+        .daily-mission { background: var(--card-bg); border-radius: 15px; padding: 15px; margin-bottom: 15px; border-left: 5px solid var(--secondary-color); }
+        .daily-mission h4 { margin: 0 0 5px 0; color: var(--secondary-color); }
+        .daily-mission-progress { font-size: 0.9rem; color: #ccc; }
+        .daily-mission-progress span { font-weight: bold; color: var(--text-color); }
+
+        /* --- NUEVOS ESTILOS PARA LAS MEJORAS --- */
+        .hint-container {
+            background: rgba(254, 202, 87, 0.2);
+            border-left: 4px solid var(--hint-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .hint-container.show { display: block; }
+        .hint-title { font-weight: bold; color: var(--hint-color); margin-bottom: 5px; }
+        .hint-text { font-size: 1.1rem; }
+        
+        .leaderboard-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .leaderboard-title {
+            font-family: 'Bangers', cursive;
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+        .leaderboard-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+        .leaderboard-rank {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+        .leaderboard-name {
+            flex-grow: 1;
+            text-align: left;
+        }
+        .leaderboard-score {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .tutorial-overlay.show {
+            display: flex;
+        }
+        .tutorial-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid var(--primary-color);
+            position: relative;
+        }
+        .tutorial-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        .tutorial-title {
+            font-family: 'Bangers', cursive;
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        .tutorial-step {
+            margin-bottom: 20px;
+        }
+        .tutorial-step-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        .tutorial-step-content {
+            font-size: 1.1rem;
+        }
+        .tutorial-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .difficulty-option {
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+            border: 2px solid transparent;
+        }
+        .difficulty-option:hover {
+            border-color: var(--primary-color);
+        }
+        .difficulty-option.selected {
+            background: var(--primary-color);
+            color: var(--bg-color);
+        }
+        
+        .streak-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px var(--accent-color);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1500;
+        }
+        .streak-indicator.show {
+            animation: streakAnimation 2s ease-out;
+        }
+        @keyframes streakAnimation {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* --- DISEÑO RESPONSIVO (MEJORADO PARA MÓVIL) --- */
+        @media (max-width: 768px) {
+            body { 
+                padding: 10px; 
+            }
+            h1 { 
+                font-size: 2.5rem; 
+            }
+            .subtitle { 
+                font-size: 1rem; 
+            }
+            .stats-bar { 
+                flex-direction: column; 
+                gap: 10px; 
+            }
+            .vertical-problem { 
+                font-size: 2rem; /* Aumentado para mejor legibilidad */
+            }
+            #answer-input { 
+                font-size: 1.5rem; 
+                max-width: 90%; 
+            }
+            .btn { 
+                font-size: 1rem; 
+                padding: 12px 25px; 
+                margin: 5px; 
+            }
+            .card-title { 
+                font-size: 1.2rem; 
+            }
+            .card-description { 
+                font-size: 0.8rem; 
+            }
+            .problem-container { 
+                padding: 20px; 
+            }
+            .tutorial-content {
+                padding: 20px;
+                max-width: 90%;
+            }
+            
+            /* Forzar una sola columna en las grids para móviles */
+            .planet-grid, .achievements-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            /* Ajustar el modal para móviles */
+            .modal-content {
+                width: 95%;
+                margin: 50% auto;
+                padding: 20px;
+            }
+            
+            /* Ajustar la incubadora de mascotas */
+            .pet-hatchery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+                gap: 10px;
+            }
+            
+            /* Reducir espacio en los selectores */
+            .theme-selector, .difficulty-selector {
+                gap: 10px;
+            }
+            .theme-option {
+                width: 35px;
+                height: 35px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Misión: Matemáticas Galácticas</h1>
+            <p class="subtitle" id="dynamic-subtitle">¡Restaura el orden numérico en la galaxia!</p>
+        </header>
+
+        <!-- PANTALLA DE BIENVENIDA -->
+        <div id="welcome-screen" class="screen active">
+            <h2>¡Bienvenido, Cadete Espacial!</h2>
+            <p>Para comenzar tu misión, por favor introduce tu nombre:</p>
+            <input type="text" id="user-name-input" placeholder="Escribe tu nombre aquí" maxlength="20" style="width: 80%; max-width: 400px; padding: 15px; font-size: 1.2rem; text-align: center; border-radius: 10px; border: 2px solid var(--primary-color); background: rgba(255, 255, 255, 0.9); color: var(--bg-color); margin-bottom: 20px;">
+            <br>
+            <button class="btn btn-primary" onclick="startApp()">Comenzar Misión</button>
+        </div>
+
+        <!-- PANTALLA DE MENÚ PRINCIPAL -->
+        <div id="menu-screen" class="screen">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-icon" id="user-avatar-icon">👨‍🚀</span>
+                    <span id="user-name-display">Cadete</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">⭐</span>
+                    <span>Estrellas:</span>
+                    <span class="stat-value" id="stars-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="pet-display" id="pet-display" title="Tu Mascota" onclick="showPetHatchery()">🥚</span>
+                </div>
+            </div>
+            <h2>Selecciona tu Misión, <span id="user-name-inline">Cadete</span></h2>
+            
+            <div id="daily-missions-container">
+                <h3>Misiones Diarias</h3>
+                <div id="daily-missions-list"></div>
+            </div>
+
+            <div class="planet-grid">
+                <div class="card" onclick="startGame('addition-subtraction')">
+                    <div class="card-icon">🪐</div>
+                    <div class="card-title">Planeta Alpha</div>
+                    <div class="card-description">Sumas y Restas</div>
+                    <div class="progress-bar-container"><div class="progress-bar" id="progress-addition-subtraction"></div></div>
+                </div>
+                <div class="card" onclick="showMultiplicationChoice()">
+                    <div class="card-icon">🌌</div>
+                    <div class="card-title">Planeta Neutrón</div>
+                    <div class="card-description">Multiplicación</div>
+                    <div class="progress-bar-container"><div class="progress-bar" id="progress-multiplication"></div></div>
+                </div>
+                <div class="card" onclick="startGame('properties')">
+                    <div class="card-icon">🛸</div>
+                    <div class="card-title">Estación Espacial</div>
+                    <div class="card-description">Propiedades</div>
+                    <div class="progress-bar-container"><div class="progress-bar" id="progress-properties"></div></div>
+                </div>
+            </div>
+            <div style="margin-top: 40px;">
+                <button class="btn btn-secondary" onclick="showAchievements()">Ver Mis Logros 🏆</button>
+                <button class="btn btn-secondary" onclick="showSettings()">Ajustes ⚙️</button>
+                <button class="btn btn-secondary" onclick="showLeaderboard()">Tabla de Clasificación 🏅</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA DE AJUSTES -->
+        <div id="settings-screen" class="screen">
+            <h2>Ajustes del Perfil</h2>
+            <div class="settings-section">
+                <h3>Nombre del Cadete</h3>
+                <input type="text" id="settings-name-input" style="padding: 10px; border-radius: 5px; border: 1px solid var(--primary-color);">
+                <button class="btn btn-small btn-primary" onclick="updateUserName()">Guardar Nombre</button>
+            </div>
+            <div class="settings-section">
+                <h3>Avatar</h3>
+                <div class="theme-selector" id="avatar-selector">
+                    <!-- Avatares se generarán aquí -->
+                </div>
+            </div>
+            <div class="settings-section">
+                <h3>Tema de Color</h3>
+                <div class="theme-selector">
+                    <div class="theme-option theme-blue active" onclick="changeTheme('blue')" title="Nebulosa Azul"></div>
+                    <div class="theme-option theme-red" onclick="changeTheme('red')" title="Gigante Roja"></div>
+                    <div class="theme-option theme-green" onclick="changeTheme('green')" title="Aurora Verde"></div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h3>Dificultad</h3>
+                <div class="difficulty-selector">
+                    <div class="difficulty-option" data-difficulty="easy" onclick="setDifficulty('easy')">Fácil</div>
+                    <div class="difficulty-option selected" data-difficulty="normal" onclick="setDifficulty('normal')">Normal</div>
+                    <div class="difficulty-option" data-difficulty="hard" onclick="setDifficulty('hard')">Difícil</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 20px;">Volver al Mapa</button>
+        </div>
+
+        <!-- NUEVA PANTALLA: INCUBADORA DE MASCOTAS -->
+        <div id="pet-hatchery-screen" class="screen">
+            <h2>Incubadora Espacial</h2>
+            <p>Elige un compañero para tu viaje. ¡Crecerá a medida que aprendes!</p>
+            <div class="pet-hatchery-grid" id="pet-hatchery-list">
+                <!-- Las mascotas se generarán aquí -->
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 30px;">Volver al Mapa</button>
+        </div>
+
+        <!-- PANTALLA DE ELECCIÓN DE MULTIPLICACIÓN -->
+        <div id="multiplication-choice-screen" class="screen">
+            <h2>Elige tu Misión en Neutrón</h2>
+            <div class="planet-grid">
+                <div class="card" onclick="startGame('multiplication-1digit')">
+                    <div class="card-icon">✖️</div>
+                    <div class="card-title">1 Cifra</div>
+                    <div class="card-description">Multiplicar por un solo dígito</div>
+                </div>
+                <div class="card" onclick="startGame('multiplication-2digit')">
+                    <div class="card-icon">✖️✖️</div>
+                    <div class="card-title">2 Cifras</div>
+                    <div class="card-description">El desafío completo</div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 40px;">Volver al Mapa</button>
+        </div>
+
+        <!-- PANTALLA DE JUEGO -->
+        <div id="game-screen" class="screen">
+            <div class="problem-container">
+                <p class="omega-message" id="omega-message">Omega: "¡Cadete, resuelve en tu Cuaderno de Bitácora!"</p>
+                <div id="problem-text">Cargando misión...</div>
+                <input type="number" id="answer-input" placeholder="Tu resultado" onkeydown="if(event.key==='Enter'){checkAnswer()}">
+                <br>
+                <button class="btn btn-primary" onclick="checkAnswer()">Comprobar Respuesta</button>
+                <button class="btn btn-secondary" id="next-problem-btn" onclick="nextProblem()" disabled>Siguiente Problema</button>
+                <button class="btn btn-hint" onclick="showHint()">💡 Pista</button>
+                <div id="hint-container" class="hint-container">
+                    <div class="hint-title">Pista de Omega:</div>
+                    <div class="hint-text" id="hint-text"></div>
+                </div>
+                <div id="feedback"></div>
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()">Volver al Mapa</button>
+        </div>
+
+        <!-- PANTALLA DE LOGROS -->
+        <div id="achievements-screen" class="screen">
+            <h2>Salón de la Fama del Cadete</h2>
+            <div class="achievements-grid" id="achievements-list">
+                <!-- Los logros se generarán aquí con JavaScript -->
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 50px;">Volver al Mapa</button>
+        </div>
+
+        <!-- NUEVA PANTALLA: TABLA DE CLASIFICACIÓN -->
+        <div id="leaderboard-screen" class="screen">
+            <h2>Tabla de Clasificación Galáctica</h2>
+            <div class="leaderboard-container">
+                <h3 class="leaderboard-title">Mejores Cadetes</h3>
+                <ul class="leaderboard-list" id="leaderboard-list">
+                    <!-- La lista se generará con JavaScript -->
+                </ul>
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 30px;">Volver al Mapa</button>
+        </div>
+    </div>
+
+    <!-- Notificación de Logro Desbloqueado -->
+    <div id="achievement-notification" class="achievement-notification">
+        <div class="notification-title">¡Logro Desbloqueado!</div>
+        <div class="notification-desc" id="notification-desc"></div>
+    </div>
+
+    <!-- Indicador de Racha -->
+    <div id="streak-indicator" class="streak-indicator"></div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-overlay" class="tutorial-overlay">
+        <div class="tutorial-content">
+            <span class="tutorial-close" onclick="closeTutorial()">&times;</span>
+            <h2 class="tutorial-title">Tutorial de Matemáticas Galácticas</h2>
+            <div id="tutorial-steps">
+                <!-- Los pasos del tutorial se generarán aquí -->
+            </div>
+            <div class="tutorial-navigation">
+                <button class="btn btn-secondary" id="tutorial-prev" onclick="changeTutorialStep(-1)">Anterior</button>
+                <button class="btn btn-primary" id="tutorial-next" onclick="changeTutorialStep(1)">Siguiente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE SONIDO ---
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(frequency, duration) {
+            if (localStorage.getItem('soundEnabled') === 'false') return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        const sounds = { 
+            click: () => playSound(800, 0.1), 
+            correct: () => playSound(523.25, 0.2), 
+            incorrect: () => playSound(200, 0.3), 
+            achievement: () => { playSound(523.25, 0.1); setTimeout(() => playSound(659.25, 0.1), 100); setTimeout(() => playSound(783.99, 0.2), 200); },
+            streak: () => { playSound(523.25, 0.1); setTimeout(() => playSound(659.25, 0.1), 100); setTimeout(() => playSound(783.99, 0.1), 200); setTimeout(() => playSound(1046.50, 0.2), 300); }
+        };
+
+        // --- LOGROS DISPONIBLES ---
+        const allAchievements = [
+            { id: 'first_correct', name: 'Primer Contacto', desc: 'Resuelve tu primer problema.', icon: '👽' }, 
+            { id: 'correct_10', name: 'En Formación', desc: 'Resuelve 10 problemas correctamente.', icon: '🛸' },
+            { id: 'correct_50', name: 'Piloto Experto', desc: 'Resuelve 50 problemas correctamente.', icon: '🚀' }, 
+            { id: 'correct_100', name: 'As de la Galaxia', desc: 'Resuelve 100 problemas correctamente.', icon: '💫' },
+            { id: 'streak_3', name: 'En Caliente', desc: 'Acierta 3 problemas seguidos.', icon: '🔥' }, 
+            { id: 'streak_5', name: 'Imparable', desc: 'Acierta 5 problemas seguidos.', icon: '💥' },
+            { id: 'streak_10', name: 'Fenómeno', desc: 'Acierta 10 problemas seguidos.', icon: '☄️' },
+            { id: 'stars_50', name: 'Acumulador Inicial', desc: 'Gana 50 estrellas en total.', icon: '⭐' }, 
+            { id: 'rank_pilot', name: 'Ascenso a Piloto', desc: 'Alcanza el rango de Piloto Estelar.', icon: '✈️' },
+            { id: 'addition_5', name: 'Sumador Cadete', desc: 'Resuelve 5 problemas de suma/resta.', icon: '➕' }, 
+            { id: 'multiplication_5', name: 'Multiplicador Novato', desc: 'Resuelve 5 problemas de multiplicación.', icon: '❌' },
+            { id: 'properties_master', name: 'Maestro de Propiedades', desc: 'Domina todas las propiedades.', icon: '🧠' }, 
+            { id: 'first_fail', name: 'Esto Está Bien', desc: 'Falla un problema por primera vez.', icon: '🐶‍🚀' },
+            { id: 'commutative_fail', name: 'La Nebulosa me Confundió', desc: 'Falla la segunda parte de la propiedad conmutativa.', icon: '🤯' }, 
+            { id: 'close_one', name: 'Por un Pelito', desc: 'Fallar una respuesta por una diferencia de 1.', icon: '😬' },
+            { id: 'commutative_first_try', name: 'Mente Brillante', desc: 'Acertar la segunda parte de la propiedad conmutativa al primer intento.', icon: '🧠' },
+            { id: 'first_pet', name: '¡Nuevo Amigo!', desc: 'Reclama tu primera mascota.', icon: '🥚' },
+            { id: 'hint_master', name: 'Autónomo', desc: 'Resuelve 10 problemas sin usar pistas.', icon: '🧠' },
+            { id: 'hard_mode', name: 'Desafío Extremo', desc: 'Resuelve 5 problemas en modo difícil.', icon: '🔥' }
+        ];
+
+        // --- DATOS DEL USUARIO ---
+        let userName = '';
+        let userData = {
+            stars: 0,
+            rank: 'Cadete',
+            currentTopic: '',
+            correctAnswer: 0,
+            problemSolved: false,
+            stats: {
+                totalCorrect: 0,
+                totalIncorrect: 0,
+                currentStreak: 0,
+                bestStreak: 0,
+                problemsPerTopic: {
+                    'addition-subtraction': 0,
+                    'multiplication': 0,
+                    'properties': 0
+                }
+            },
+            propertiesState: {
+                currentProperty: null,
+                step: 0,
+                numbers: []
+            },
+            achievements: [],
+            settings: {
+                avatar: '👨‍🚀',
+                theme: 'blue',
+                difficulty: 'normal',
+                pet: {
+                    type: null,
+                    stage: 0,
+                    experience: 0
+                }
+            },
+            dailyMissions: []
+        };
+        
+        let currentTutorialStep = 0;
+        let currentDifficulty = 'normal';
+        let hintsUsed = 0;
+        let leaderboardData = [];
+
+        const avatars = ['👨‍🚀', '👩‍🚀', '🧑‍🚀', '👨‍🚀', '👩‍🚀', '👽', '🤖', '👾'];
+        const petTypes = [
+            { id: 'dragon', name: 'Dragón Estelar', emoji: '🥚', stages: ['🥚', '🐣', '🐥', '🦅', '🐉'] },
+            { id: 'alien', name: 'Aligen Burbuja', emoji: '🥚', stages: ['🥚', '👽', '👾'] },
+            { id: 'robot', name: 'Robot Mascota', emoji: '🥚', stages: ['🥚', '🤖', '🦾'] },
+            { id: 'cat', name: 'Gato Espacial', emoji: '🥚', stages: ['🥚', '🐱', '🐈‍⬛'] },
+            { id: 'dog', name: 'Perro Lunar', emoji: '🥚', stages: ['🥚', '🐶', '🐕‍🦺'] }
+        ];
+
+        // --- TUTORIAL ---
+        const tutorialSteps = [
+            {
+                title: "Bienvenido a Matemáticas Galácticas",
+                content: "¡Hola, cadete! Soy Omega, tu guía en esta misión espacial. Te ayudaré a restaurar el orden numérico en la galaxia resolviendo problemas matemáticos."
+            },
+            {
+                title: "Elige tu Misión",
+                content: "En el mapa galáctico, verás diferentes planetas. Cada uno representa un tipo de problema matemático: sumas y restas, multiplicación o propiedades matemáticas."
+            },
+            {
+                title: "Resuelve Problemas",
+                content: "Cuando selecciones un planeta, aparecerá un problema matemático. Resuélvelo en tu cuaderno de bitácora y escribe la respuesta en el campo indicado."
+            },
+            {
+                title: "Gana Estrellas y Logros",
+                content: "Por cada respuesta correcta, ganarás estrellas. También desbloquearás logros especiales por alcanzar metas como resolver cierta cantidad de problemas o mantener rachas de aciertos."
+            },
+            {
+                title: "Mascotas Espaciales",
+                content: "En la incubadora, podrás elegir una mascota que crecerá contigo. A medida que resuelvas más problemas, tu mascota evolucionará y se hará más fuerte."
+            },
+            {
+                title: "Misiones Diarias",
+                content: "Cada día tendrás misiones especiales que te darán recompensas adicionales. ¡No olvides completarlas para ganar estrellas extra!"
+            },
+            {
+                title: "¡Estás Listo!",
+                content: "Ahora estás listo para comenzar tu aventura. ¡Buena suerte, cadete! La galaxia cuenta contigo para restaurar el orden matemático."
+            }
+        ];
+
+        function showTutorial() {
+            currentTutorialStep = 0;
+            updateTutorialContent();
+            document.getElementById('tutorial-overlay').classList.add('show');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorial-overlay').classList.remove('show');
+            localStorage.setItem('tutorialCompleted', 'true');
+        }
+
+        function updateTutorialContent() {
+            const step = tutorialSteps[currentTutorialStep];
+            document.getElementById('tutorial-steps').innerHTML = `
+                <div class="tutorial-step">
+                    <div class="tutorial-step-title">${step.title}</div>
+                    <div class="tutorial-step-content">${step.content}</div>
+                </div>
+            `;
+            
+            // Actualizar botones de navegación
+            document.getElementById('tutorial-prev').style.display = currentTutorialStep === 0 ? 'none' : 'inline-block';
+            document.getElementById('tutorial-next').textContent = currentTutorialStep === tutorialSteps.length - 1 ? 'Comenzar' : 'Siguiente';
+        }
+
+        function changeTutorialStep(direction) {
+            currentTutorialStep += direction;
+            
+            if (currentTutorialStep < 0) {
+                currentTutorialStep = 0;
+            } else if (currentTutorialStep >= tutorialSteps.length) {
+                closeTutorial();
+                return;
+            }
+            
+            updateTutorialContent();
+        }
+
+        function startApp() {
+            console.log("Iniciando aplicación...");
+            const nameInput = document.getElementById('user-name-input');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert("Por favor, introduce tu nombre para continuar.");
+                return;
+            }
+            
+            console.log("Nombre ingresado:", name);
+            userName = name;
+            
+            try {
+                loadUserData();
+                updateUI();
+                showMenu();
+                
+                // Mostrar tutorial si es la primera vez
+                if (!localStorage.getItem('tutorialCompleted')) {
+                    setTimeout(showTutorial, 1000);
+                }
+                
+                // Cargar datos de la tabla de clasificación
+                loadLeaderboardData();
+                
+                console.log("Aplicación iniciada correctamente");
+            } catch (error) {
+                console.error("Error al iniciar la aplicación:", error);
+                alert("Ocurrió un error al iniciar la aplicación. Por favor, recarga la página e inténtalo de nuevo.");
+            }
+        }
+
+        function loadUserData() {
+            console.log("Cargando datos del usuario:", userName);
+            const savedData = localStorage.getItem(`galacticMath_${userName}`);
+            if (savedData) {
+                userData = JSON.parse(savedData);
+                console.log("Datos cargados desde localStorage");
+            } else {
+                userData.achievements = allAchievements.map(a => ({ ...a, unlocked: false }));
+                userData.dailyMissions = generateDailyMissions();
+                saveUserData();
+                console.log("Nuevos datos creados para el usuario");
+            }
+            
+            currentDifficulty = userData.settings.difficulty || 'normal';
+            applyTheme(userData.settings.theme);
+        }
+
+        function saveUserData() {
+            localStorage.setItem(`galacticMath_${userName}`, JSON.stringify(userData));
+            
+            // Actualizar tabla de clasificación
+            updateLeaderboard();
+        }
+
+        function showScreen(screen) { 
+            console.log("Mostrando pantalla:", screen.id);
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); 
+            screen.classList.add('active'); 
+        }
+        
+        function showMenu() { 
+            console.log("Mostrando menú principal");
+            updateUI(); 
+            showScreen(document.getElementById('menu-screen')); 
+        }
+        
+        function showGame() { 
+            showScreen(document.getElementById('game-screen')); 
+        }
+        
+        function showAchievements() { 
+            renderAchievements(); 
+            showScreen(document.getElementById('achievements-screen')); 
+        }
+        
+        function showSettings() { 
+            showScreen(document.getElementById('settings-screen')); 
+            document.getElementById('settings-name-input').value = userName; 
+            renderAvatarSelector(); 
+            updateDifficultySelector();
+        }
+        
+        function showMultiplicationChoice() { 
+            showScreen(document.getElementById('multiplication-choice-screen')); 
+        }
+        
+        function showPetHatchery() { 
+            sounds.click(); 
+            renderPetHatchery(); 
+            showScreen(document.getElementById('pet-hatchery-screen')); 
+        }
+        
+        function showLeaderboard() {
+            renderLeaderboard();
+            showScreen(document.getElementById('leaderboard-screen'));
+        }
+
+        // --- SISTEMA DE DIFICULTAD ---
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            userData.settings.difficulty = level;
+            
+            // Actualizar UI
+            document.querySelectorAll('.difficulty-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.dataset.difficulty === level) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            saveUserData();
+        }
+
+        function updateDifficultySelector() {
+            document.querySelectorAll('.difficulty-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.dataset.difficulty === currentDifficulty) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+
+        function getDifficultyMultiplier() {
+            switch(currentDifficulty) {
+                case 'easy': return 0.5;
+                case 'normal': return 1;
+                case 'hard': return 1.5;
+                default: return 1;
+            }
+        }
+
+        // --- SISTEMA DE PISTAS ---
+        function showHint() {
+            const hintContainer = document.getElementById('hint-container');
+            const hintText = document.getElementById('hint-text');
+            
+            hintsUsed++;
+            
+            // Generar pista según el tipo de problema
+            let hint = '';
+            if (userData.currentTopic === 'properties') {
+                const state = userData.propertiesState;
+                const prop = state.currentProperty;
+                
+                switch(prop) {
+                    case 'commutative_add':
+                        hint = `Recuerda que la propiedad conmutativa de la suma dice que el orden de los sumandos no altera el resultado: a + b = b + a`;
+                        break;
+                    case 'associative_add':
+                        hint = `La propiedad asociativa de la suma dice que la forma de agrupar los sumandos no altera el resultado: (a + b) + c = a + (b + c)`;
+                        break;
+                    case 'identity_add':
+                        hint = `El elemento neutro de la suma es 0, porque cualquier número más 0 es igual al mismo número: a + 0 = a`;
+                        break;
+                    case 'commutative_mult':
+                        hint = `La propiedad conmutativa de la multiplicación dice que el orden de los factores no altera el producto: a × b = b × a`;
+                        break;
+                    case 'identity_mult':
+                        hint = `El elemento neutro de la multiplicación es 1, porque cualquier número multiplicado por 1 es igual al mismo número: a × 1 = a`;
+                        break;
+                    case 'distributive':
+                        hint = `La propiedad distributiva dice que la multiplicación se distribuye sobre la suma: a × (b + c) = (a × b) + (a × c)`;
+                        break;
+                }
+            } else {
+                // Pistas para operaciones básicas
+                const correctAnswer = userData.correctAnswer;
+                const lastDigit = correctAnswer % 10;
+                hint = `El resultado termina en el número ${lastDigit}.`;
+            }
+            
+            hintText.textContent = hint;
+            hintContainer.classList.add('show');
+            
+            // Reducir estrellas por usar pista
+            const starsToDeduct = Math.ceil(5 * getDifficultyMultiplier());
+            userData.stars = Math.max(0, userData.stars - starsToDeduct);
+            updateUI();
+            saveUserData();
+        }
+
+        // --- SISTEMA DE MASCOTAS ---
+        function renderPetHatchery() {
+            const hatcheryList = document.getElementById('pet-hatchery-list');
+            hatcheryList.innerHTML = '';
+            petTypes.forEach(pet => {
+                const option = document.createElement('div');
+                option.className = 'pet-option';
+                if (userData.settings.pet.type === pet.id) option.classList.add('selected');
+                option.innerHTML = `<div class="pet-emoji">${pet.emoji}</div><div class="pet-name">${pet.name}</div>`;
+                option.onclick = () => claimPet(pet.id);
+                hatcheryList.appendChild(option);
+            });
+        }
+
+        function claimPet(petId) {
+            if (userData.settings.pet.type === petId) {
+                alert(`Ya tienes un ${petTypes.find(p => p.id === petId).name}.`);
+                return;
+            }
+            userData.settings.pet = { type: petId, stage: 0, experience: 0 };
+            saveUserData();
+            updateUI();
+            showMenu();
+            unlockAchievement('first_pet');
+        }
+
+        function checkPetEvolution() {
+            if (!userData.settings.pet.type) return;
+            const pet = petTypes.find(p => p.id === userData.settings.pet.type);
+            const requiredExp = [10, 30, 60, 100];
+            for (let i = requiredExp.length - 1; i >= 0; i--) {
+                if (userData.settings.pet.experience >= requiredExp[i] && userData.settings.pet.stage < i + 1) {
+                    userData.settings.pet.stage = i + 1;
+                    showAchievementNotification({ icon: pet.stages[i+1], name: '¡Tu mascota ha crecido!' });
+                    sounds.achievement();
+                    updateUI();
+                    saveUserData();
+                    break;
+                }
+            }
+        }
+
+        // --- SISTEMA DE MISIONES DIARIAS ---
+        function generateDailyMissions() {
+            return [
+                { id: 'streak_5', description: 'Obtén una racha de 5 aciertos', target: 5, progress: 0, completed: false, lastCompleted: null },
+                { id: 'correct_10', description: 'Responde 10 ejercicios', target: 10, progress: 0, completed: false, lastCompleted: null },
+                { id: 'properties_master', description: 'Domina una propiedad', target: 1, progress: 0, completed: false, lastCompleted: null },
+                { id: 'no_hints', description: 'Resuelve 5 problemas sin usar pistas', target: 5, progress: 0, completed: false, lastCompleted: null }
+            ];
+        }
+        
+        function updateDailyMissionProgress(missionId, amount) {
+            const mission = userData.dailyMissions.find(m => m.id === missionId);
+            if (mission && !mission.completed) {
+                mission.progress = Math.min(mission.progress + amount, mission.target);
+                if (mission.progress >= mission.target) {
+                    mission.completed = true;
+                    mission.lastCompleted = new Date().toDateString();
+                    userData.stars += 50;
+                    showAchievementNotification({ icon: '🎁', name: 'Misión Diaria Completa' });
+                    sounds.achievement();
+                }
+                saveUserData();
+            }
+        }
+
+        // --- SISTEMA DE TABLA DE CLASIFICACIÓN ---
+        function loadLeaderboardData() {
+            const savedLeaderboard = localStorage.getItem('galacticMathLeaderboard');
+            leaderboardData = savedLeaderboard ? JSON.parse(savedLeaderboard) : [];
+        }
+
+        function updateLeaderboard() {
+            if (!userName) return;
+            
+            // Buscar si el jugador ya está en la tabla
+            let playerEntry = leaderboardData.find(entry => entry.name === userName);
+            
+            if (playerEntry) {
+                // Actualizar puntuación si es mayor
+                if (userData.stars > playerEntry.score) {
+                    playerEntry.score = userData.stars;
+                    playerEntry.rank = userData.rank;
+                    playerEntry.lastUpdated = new Date().toISOString();
+                }
+            } else {
+                // Añadir nuevo jugador
+                leaderboardData.push({
+                    name: userName,
+                    score: userData.stars,
+                    rank: userData.rank,
+                    avatar: userData.settings.avatar,
+                    lastUpdated: new Date().toISOString()
+                });
+            }
+            
+            // Ordenar por puntuación (de mayor a menor)
+            leaderboardData.sort((a, b) => b.score - a.score);
+            
+            // Limitar a los 100 mejores jugadores
+            if (leaderboardData.length > 100) {
+                leaderboardData = leaderboardData.slice(0, 100);
+            }
+            
+            // Guardar en localStorage
+            localStorage.setItem('galacticMathLeaderboard', JSON.stringify(leaderboardData));
+        }
+
+        function renderLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+            
+            if (leaderboardData.length === 0) {
+                leaderboardList.innerHTML = '<li class="leaderboard-item">No hay jugadores en la tabla de clasificación aún.</li>';
+                return;
+            }
+            
+            leaderboardData.forEach((entry, index) => {
+                const item = document.createElement('li');
+                item.className = 'leaderboard-item';
+                
+                // Resaltar al jugador actual
+                if (entry.name === userName) {
+                    item.style.backgroundColor = 'rgba(255, 217, 61, 0.1)';
+                    item.style.borderLeft = '3px solid var(--accent-color)';
+                }
+                
+                // Determinar el icono de la medalla
+                let medalIcon = '';
+                if (index === 0) medalIcon = '🥇';
+                else if (index === 1) medalIcon = '🥈';
+                else if (index === 2) medalIcon = '🥉';
+                
+                item.innerHTML = `
+                    <span class="leaderboard-rank">${index + 1} ${medalIcon}</span>
+                    <span class="leaderboard-name">${entry.avatar} ${entry.name}</span>
+                    <span class="leaderboard-score">${entry.score} ⭐</span>
+                `;
+                
+                leaderboardList.appendChild(item);
+            });
+        }
+
+        // --- SISTEMA DE GENERACIÓN DE PROBLEMAS ---
+        function generateProblem(topic) {
+            let problem = {};
+            let difficulty = currentDifficulty;
+            
+            switch(topic) {
+                case 'addition-subtraction':
+                    problem = generateAdditionSubtractionProblem(difficulty);
+                    break;
+                case 'multiplication-1digit':
+                    problem = generateMultiplicationProblem(1, difficulty);
+                    break;
+                case 'multiplication-2digit':
+                    problem = generateMultiplicationProblem(2, difficulty);
+                    break;
+                case 'properties':
+                    problem = generatePropertiesProblem(difficulty);
+                    break;
+            }
+            
+            return problem;
+        }
+
+        function generateAdditionSubtractionProblem(difficulty) {
+            let a, b, operation, answer;
+            
+            switch(difficulty) {
+                case 'easy':
+                    a = Math.floor(Math.random() * 10) + 1;
+                    b = Math.floor(Math.random() * 10) + 1;
+                    break;
+                case 'normal':
+                    a = Math.floor(Math.random() * 50) + 10;
+                    b = Math.floor(Math.random() * 50) + 10;
+                    break;
+                case 'hard':
+                    a = Math.floor(Math.random() * 100) + 50;
+                    b = Math.floor(Math.random() * 100) + 50;
+                    break;
+            }
+            
+            operation = Math.random() < 0.5 ? '+' : '-';
+            
+            if (operation === '-' && b > a) {
+                [a, b] = [b, a]; // Intercambiar para evitar resultados negativos
+            }
+            
+            answer = operation === '+' ? a + b : a - b;
+            
+            return {
+                a: a,
+                b: b,
+                operation: operation,
+                answer: answer,
+                text: `${a} ${operation} ${b} = ?`
+            };
+        }
+
+        function generateMultiplicationProblem(digits, difficulty) {
+            let a, b, answer;
+            
+            if (digits === 1) {
+                // CAMBIO: El multiplicando (a) ahora tiene hasta 5 cifras (1-99999)
+                a = Math.floor(Math.random() * 99999) + 1;
+                // El multiplicador (b) sigue siendo de 1 cifra (1-9)
+                b = Math.floor(Math.random() * 9) + 1;
+            } else {
+                a = Math.floor(Math.random() * 90) + 10;
+                b = Math.floor(Math.random() * 9) + 1;
+            }
+            
+            answer = a * b;
+            
+            return {
+                a: a,
+                b: b,
+                operation: '×',
+                answer: answer,
+                text: `${a} × ${b} = ?`
+            };
+        }
+
+        function generatePropertiesProblem(difficulty) {
+            const properties = [
+                { id: 'commutative_add', name: 'Propiedad Conmutativa de la Suma', template: '{a} + {b} = ?' },
+                { id: 'associative_add', name: 'Propiedad Asociativa de la Suma', template: '({a} + {b}) + {c} = ?' },
+                { id: 'identity_add', name: 'Elemento Neutro de la Suma', template: '{a} + 0 = ?' },
+                { id: 'commutative_mult', name: 'Propiedad Conmutativa de la Multiplicación', template: '{a} × {b} = ?' },
+                { id: 'identity_mult', name: 'Elemento Neutro de la Multiplicación', template: '{a} × 1 = ?' },
+                { id: 'distributive', name: 'Propiedad Distributiva', template: '{a} × ({b} + {c}) = ?' }
+            ];
+            
+            const selectedProperty = properties[Math.floor(Math.random() * properties.length)];
+            let numbers = [];
+            let answer, question, step = 0;
+            
+            switch(selectedProperty.id) {
+                case 'commutative_add':
+                    numbers = [Math.floor(Math.random() * 20) + 1, Math.floor(Math.random() * 20) + 1];
+                    question = `${numbers[0]} + ${numbers[1]} = ?`;
+                    answer = numbers[0] + numbers[1];
+                    step = 0;
+                    break;
+                case 'associative_add':
+                    numbers = [Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1];
+                    question = `(${numbers[0]} + ${numbers[1]}) + ${numbers[2]} = ?`;
+                    answer = numbers[0] + numbers[1] + numbers[2];
+                    step = 0;
+                    break;
+                case 'identity_add':
+                    numbers = [Math.floor(Math.random() * 50) + 1];
+                    question = `${numbers[0]} + 0 = ?`;
+                    answer = numbers[0];
+                    step = 0;
+                    break;
+                case 'commutative_mult':
+                    numbers = [Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1];
+                    question = `${numbers[0]} × ${numbers[1]} = ?`;
+                    answer = numbers[0] * numbers[1];
+                    step = 0;
+                    break;
+                case 'identity_mult':
+                    numbers = [Math.floor(Math.random() * 20) + 1];
+                    question = `${numbers[0]} × 1 = ?`;
+                    answer = numbers[0];
+                    step = 0;
+                    break;
+                case 'distributive':
+                    numbers = [Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1];
+                    question = `${numbers[0]} × (${numbers[1]} + ${numbers[2]}) = ?`;
+                    answer = numbers[0] * (numbers[1] + numbers[2]);
+                    step = 0;
+                    break;
+            }
+            
+            userData.propertiesState = {
+                currentProperty: selectedProperty.id,
+                step: step,
+                numbers: numbers
+            };
+            
+            return {
+                property: selectedProperty.id,
+                propertyName: selectedProperty.name,
+                numbers: numbers,
+                answer: answer,
+                text: question,
+                step: step
+            };
+        }
+
+        // --- SISTEMA DE PROGRESO ---
+        function updateProgressBars() {
+            // Calcular el progreso para cada tema
+            const additionProgress = Math.min(100, (userData.stats.problemsPerTopic['addition-subtraction'] / 20) * 100);
+            const multiplicationProgress = Math.min(100, (userData.stats.problemsPerTopic['multiplication'] / 20) * 100);
+            const propertiesProgress = Math.min(100, (userData.stats.problemsPerTopic['properties'] / 10) * 100);
+            
+            // Actualizar las barras de progreso
+            document.getElementById('progress-addition-subtraction').style.width = `${additionProgress}%`;
+            document.getElementById('progress-multiplication').style.width = `${multiplicationProgress}%`;
+            document.getElementById('progress-properties').style.width = `${propertiesProgress}%`;
+        }
+
+        // --- SISTEMA DE JUEGO ---
+        function startGame(topic) {
+            console.log(`Iniciando juego con tema: ${topic}`);
+            userData.currentTopic = topic;
+            userData.problemSolved = false;
+            hintsUsed = 0;
+            
+            // Ocultar contenedor de pistas
+            document.getElementById('hint-container').classList.remove('show');
+            
+            // Generar nuevo problema
+            nextProblem();
+            
+            // Mostrar pantalla de juego
+            showGame();
+            
+            // Reproducir sonido
+            sounds.click();
+        }
+
+        function nextProblem() {
+            console.log("Generando nuevo problema...");
+            
+            // Resetear estado del problema
+            userData.problemSolved = false;
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').disabled = false;
+            document.getElementById('next-problem-btn').disabled = true;
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('hint-container').classList.remove('show');
+            
+            // Generar problema según el tema actual
+            const problem = generateProblem(userData.currentTopic);
+            userData.correctAnswer = problem.answer;
+            
+            // Mostrar problema
+            displayProblem(problem);
+            
+            // Enfocar input de respuesta
+            document.getElementById('answer-input').focus();
+        }
+
+        function displayProblem(problem) {
+            const problemText = document.getElementById('problem-text');
+            
+            if (userData.currentTopic === 'properties') {
+                // Mostrar problema de propiedades de forma especial
+                problemText.innerHTML = `
+                    <div class="vertical-problem">
+                        <div class="problem-property">${problem.propertyName}</div>
+                        <div class="problem-text">${problem.text}</div>
+                    </div>
+                `;
+            } else {
+                // Mostrar problema matemático en formato vertical
+                problemText.innerHTML = `
+                    <div class="vertical-problem">
+                        <div class="number">${problem.a}</div>
+                        <div class="operator-line">
+                            <span class="operator">${problem.operation}</span>
+                            <span class="number">${problem.b}</span>
+                        </div>
+                        <div class="line"></div>
+                        <div class="number">?</div>
+                    </div>
+                `;
+            }
+        }
+
+        function checkAnswer() {
+            if (userData.problemSolved) return;
+            
+            const userAnswer = parseInt(document.getElementById('answer-input').value);
+            const correctAnswer = userData.correctAnswer;
+            const feedback = document.getElementById('feedback');
+            
+            if (isNaN(userAnswer)) {
+                feedback.innerHTML = '<div class="feedback-incorrect">Por favor, introduce un número válido.</div>';
+                sounds.incorrect();
+                return;
+            }
+            
+            userData.problemSolved = true;
+            document.getElementById('answer-input').disabled = true;
+            document.getElementById('next-problem-btn').disabled = false;
+            
+            if (userAnswer === correctAnswer) {
+                // Respuesta correcta
+                feedback.innerHTML = `
+                    <div class="meme-feedback-container">
+                        <div class="emoji">🎉</div>
+                        <div class="text">¡Correcto!</div>
+                    </div>
+                `;
+                feedback.classList.add('feedback-correct');
+                feedback.classList.remove('feedback-incorrect');
+                
+                // Actualizar estadísticas
+                userData.stats.totalCorrect++;
+                userData.stats.currentStreak++;
+                if (userData.stats.currentStreak > userData.stats.bestStreak) {
+                    userData.stats.bestStreak = userData.stats.currentStreak;
+                }
+                userData.stats.problemsPerTopic[userData.currentTopic]++;
+                
+                // Calcular estrellas ganadas
+                let starsEarned = 10;
+                if (hintsUsed === 0) {
+                    starsEarned += 5; // Bonus por no usar pistas
+                    updateDailyMissionProgress('no_hints', 1);
+                }
+                starsEarned = Math.ceil(starsEarned * getDifficultyMultiplier());
+                userData.stars += starsEarned;
+                
+                // Actualizar misiones diarias
+                updateDailyMissionProgress('correct_10', 1);
+                updateDailyMissionProgress('streak_5', 1);
+                
+                // Actualizar experiencia de mascota
+                if (userData.settings.pet.type) {
+                    userData.settings.pet.experience++;
+                    checkPetEvolution();
+                }
+                
+                // Verificar logros
+                checkAchievements();
+                
+                // Mostrar indicador de racha
+                if (userData.stats.currentStreak >= 3) {
+                    showStreakIndicator(userData.stats.currentStreak);
+                }
+                
+                // Reproducir sonido
+                sounds.correct();
+            } else {
+                // Respuesta incorrecta
+                feedback.innerHTML = `
+                    <div class="meme-feedback-container">
+                        <div class="emoji">😔</div>
+                        <div class="text">Incorrecto. La respuesta correcta es ${correctAnswer}</div>
+                    </div>
+                `;
+                feedback.classList.add('feedback-incorrect');
+                feedback.classList.remove('feedback-correct');
+                
+                // Actualizar estadísticas
+                userData.stats.totalIncorrect++;
+                userData.stats.currentStreak = 0;
+                
+                // Verificar logros
+                checkAchievements();
+                
+                // Reproducir sonido
+                sounds.incorrect();
+            }
+            
+            // Guardar datos
+            saveUserData();
+            updateUI();
+        }
+
+        function showStreakIndicator(streak) {
+            const indicator = document.getElementById('streak-indicator');
+            indicator.textContent = `${streak} 🔥`;
+            indicator.classList.add('show');
+            
+            // Reproducir sonido especial para rachas
+            if (streak >= 5) {
+                sounds.streak();
+            }
+            
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        // --- SISTEMA DE UI ---
+        function updateUI() {
+            // Actualizar nombre de usuario
+            document.getElementById('user-name-display').textContent = userName;
+            document.getElementById('user-name-inline').textContent = userName;
+            
+            // Actualizar avatar
+            document.getElementById('user-avatar-icon').textContent = userData.settings.avatar;
+            
+            // Actualizar estrellas
+            document.getElementById('stars-count').textContent = userData.stars;
+            
+            // Actualizar mascota
+            if (userData.settings.pet.type) {
+                const pet = petTypes.find(p => p.id === userData.settings.pet.type);
+                document.getElementById('pet-display').textContent = pet.stages[userData.settings.pet.stage];
+            } else {
+                document.getElementById('pet-display').textContent = '🥚';
+            }
+            
+            // Actualizar barras de progreso
+            updateProgressBars();
+            
+            // Actualizar misiones diarias
+            renderDailyMissions();
+            
+            // Verificar si hay nuevas misiones diarias
+            checkDailyMissionsReset();
+        }
+
+        function renderDailyMissions() {
+            const missionsList = document.getElementById('daily-missions-list');
+            missionsList.innerHTML = '';
+            
+            userData.dailyMissions.forEach(mission => {
+                const missionElement = document.createElement('div');
+                missionElement.className = 'daily-mission';
+                
+                if (mission.completed) {
+                    missionElement.style.opacity = '0.6';
+                    missionElement.innerHTML = `
+                        <h4>✅ ${mission.description}</h4>
+                        <div class="daily-mission-progress">Completada</div>
+                    `;
+                } else {
+                    const progressPercent = (mission.progress / mission.target) * 100;
+                    missionElement.innerHTML = `
+                        <h4>${mission.description}</h4>
+                        <div class="daily-mission-progress">
+                            Progreso: <span>${mission.progress}/${mission.target}</span>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${progressPercent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                missionsList.appendChild(missionElement);
+            });
+        }
+
+        function checkDailyMissionsReset() {
+            const today = new Date().toDateString();
+            const lastReset = localStorage.getItem(`lastDailyReset_${userName}`);
+            
+            if (lastReset !== today) {
+                // Reiniciar misiones diarias
+                userData.dailyMissions = generateDailyMissions();
+                localStorage.setItem(`lastDailyReset_${userName}`, today);
+                saveUserData();
+                
+                // Notificar al usuario
+                showAchievementNotification({ 
+                    icon: '🌅', 
+                    name: 'Nuevas Misiones Diarias',
+                    desc: '¡Nuevas misiones están disponibles!'
+                });
+            }
+        }
+
+        // --- SISTEMA DE LOGROS ---
+        function renderAchievements() {
+            const achievementsList = document.getElementById('achievements-list');
+            achievementsList.innerHTML = '';
+            
+            userData.achievements.forEach(achievement => {
+                const card = document.createElement('div');
+                card.className = 'card achievement-card';
+                
+                if (!achievement.unlocked) {
+                    card.classList.add('locked');
+                    card.innerHTML = `
+                        <div class="lock-icon">🔒</div>
+                        <div class="card-icon">🏆</div>
+                        <div class="card-title">???</div>
+                        <div class="card-description">???</div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="card-icon">${achievement.icon}</div>
+                        <div class="card-title">${achievement.name}</div>
+                        <div class="card-description">${achievement.desc}</div>
+                    `;
+                }
+                
+                achievementsList.appendChild(card);
+            });
+        }
+
+        function checkAchievements() {
+            // Primer problema correcto
+            if (userData.stats.totalCorrect === 1) {
+                unlockAchievement('first_correct');
+            }
+            
+            // Problemas correctos
+            if (userData.stats.totalCorrect >= 10) {
+                unlockAchievement('correct_10');
+            }
+            if (userData.stats.totalCorrect >= 50) {
+                unlockAchievement('correct_50');
+            }
+            if (userData.stats.totalCorrect >= 100) {
+                unlockAchievement('correct_100');
+            }
+            
+            // Rachas
+            if (userData.stats.currentStreak >= 3) {
+                unlockAchievement('streak_3');
+            }
+            if (userData.stats.currentStreak >= 5) {
+                unlockAchievement('streak_5');
+            }
+            if (userData.stats.currentStreak >= 10) {
+                unlockAchievement('streak_10');
+            }
+            
+            // Estrellas
+            if (userData.stars >= 50) {
+                unlockAchievement('stars_50');
+            }
+            
+            // Rango
+            if (userData.rank === 'Piloto Estelar') {
+                unlockAchievement('rank_pilot');
+            }
+            
+            // Problemas por tema
+            if (userData.stats.problemsPerTopic['addition-subtraction'] >= 5) {
+                unlockAchievement('addition_5');
+            }
+            if (userData.stats.problemsPerTopic['multiplication'] >= 5) {
+                unlockAchievement('multiplication_5');
+            }
+            
+            // Propiedades
+            if (userData.propertiesState.currentProperty && userData.propertiesState.step >= 2) {
+                unlockAchievement('properties_master');
+            }
+            
+            // Primer fallo
+            if (userData.stats.totalIncorrect === 1) {
+                unlockAchievement('first_fail');
+            }
+            
+            // Problemas sin pistas
+            if (hintsUsed === 0 && userData.problemSolved) {
+                const noHintsCount = parseInt(localStorage.getItem(`noHintsCount_${userName}`) || '0') + 1;
+                localStorage.setItem(`noHintsCount_${userName}`, noHintsCount.toString());
+                
+                if (noHintsCount >= 10) {
+                    unlockAchievement('hint_master');
+                }
+            }
+            
+            // Modo difícil
+            if (currentDifficulty === 'hard' && userData.problemSolved) {
+                const hardModeCount = parseInt(localStorage.getItem(`hardModeCount_${userName}`) || '0') + 1;
+                localStorage.setItem(`hardModeCount_${userName}`, hardModeCount.toString());
+                
+                if (hardModeCount >= 5) {
+                    unlockAchievement('hard_mode');
+                }
+            }
+        }
+
+        function unlockAchievement(achievementId) {
+            const achievement = userData.achievements.find(a => a.id === achievementId);
+            
+            if (achievement && !achievement.unlocked) {
+                achievement.unlocked = true;
+                saveUserData();
+                
+                // Mostrar notificación
+                showAchievementNotification(achievement);
+                
+                // Reproducir sonido
+                sounds.achievement();
+                
+                // Otorgar recompensa
+                userData.stars += 20;
+                updateUI();
+                saveUserData();
+            }
+        }
+
+        function showAchievementNotification(achievement) {
+            const notification = document.getElementById('achievement-notification');
+            const descElement = document.getElementById('notification-desc');
+            
+            descElement.textContent = achievement.name;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- SISTEMA DE AJUSTES ---
+        function renderAvatarSelector() {
+            const avatarSelector = document.getElementById('avatar-selector');
+            avatarSelector.innerHTML = '';
+            
+            avatars.forEach(avatar => {
+                const option = document.createElement('div');
+                option.className = 'theme-option';
+                option.textContent = avatar;
+                option.style.fontSize = '1.5rem';
+                option.style.width = '50px';
+                option.style.height = '50px';
+                option.style.display = 'flex';
+                option.style.alignItems = 'center';
+                option.style.justifyContent = 'center';
+                
+                if (userData.settings.avatar === avatar) {
+                    option.classList.add('active');
+                }
+                
+                option.onclick = () => {
+                    userData.settings.avatar = avatar;
+                    saveUserData();
+                    updateUI();
+                    renderAvatarSelector();
+                    sounds.click();
+                };
+                
+                avatarSelector.appendChild(option);
+            });
+        }
+
+        function updateUserName() {
+            const newName = document.getElementById('settings-name-input').value.trim();
+            
+            if (!newName) {
+                alert('Por favor, introduce un nombre válido.');
+                return;
+            }
+            
+            // Guardar datos antiguos bajo el nuevo nombre
+            const oldDataKey = `galacticMath_${userName}`;
+            const newDataKey = `galacticMath_${newName}`;
+            
+            localStorage.setItem(newDataKey, localStorage.getItem(oldDataKey));
+            
+            // Eliminar datos antiguos si el nombre cambió
+            if (newName !== userName) {
+                localStorage.removeItem(oldDataKey);
+                
+                // Actualizar tabla de clasificación
+                const playerEntry = leaderboardData.find(entry => entry.name === userName);
+                if (playerEntry) {
+                    playerEntry.name = newName;
+                    localStorage.setItem('galacticMathLeaderboard', JSON.stringify(leaderboardData));
+                }
+            }
+            
+            userName = newName;
+            updateUI();
+            sounds.click();
+            
+            alert('Nombre actualizado correctamente.');
+        }
+
+        function changeTheme(theme) {
+            // Eliminar todas las clases de tema
+            document.body.classList.remove('theme-blue', 'theme-red', 'theme-green');
+            
+            // Añadir la nueva clase de tema
+            if (theme !== 'blue') {
+                document.body.classList.add(`theme-${theme}`);
+            }
+            
+            // Actualizar selector de temas
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`.theme-${theme}`).classList.add('active');
+            
+            // Guardar preferencia
+            userData.settings.theme = theme;
+            saveUserData();
+            
+            sounds.click();
+        }
+
+        function applyTheme(theme) {
+            // Eliminar todas las clases de tema
+            document.body.classList.remove('theme-blue', 'theme-red', 'theme-green');
+            
+            // Añadir la clase de tema seleccionada
+            if (theme !== 'blue') {
+                document.body.classList.add(`theme-${theme}`);
+            }
+            
+            // Actualizar selector de temas
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`.theme-${theme}`).classList.add('active');
+        }
+    </script>
+
+    <!-- --- INICIO DEL SCRIPT PARA REGISTRAR EL SERVICE WORKER --- -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registrado.', reg))
+                    .catch(err => console.log('Error al registrar Service Worker.', err));
+            });
+        }
+    </script>
+    <!-- --- FIN DEL SCRIPT PARA REGISTRAR EL SERVICE WORKER --- -->
+
+</body>
+</html>
