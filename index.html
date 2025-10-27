@@ -9,7 +9,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#00d4ff">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <!-- --- FIN DE LAS ADICIONES PARA PWA --- -->
+    <!-- --- FIN DE LAS ADICIONES PARA PWA -->
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700&display=swap');
@@ -119,12 +119,18 @@
             margin: 20px auto;
         }
 
+        /* --- ESTILO CORREGIDO PARA OPERACIONES ARITMÉTICAS --- */
+        .vertical-problem.arithmetic-layout {
+            text-align: right;
+        }
+        /* --- FIN DEL ESTILO CORREGIDO --- */
+
         .vertical-problem {
             font-family: 'Courier New', Courier, monospace;
             font-size: 2.5rem;
             color: var(--text-color);
             letter-spacing: 2px;
-            text-align: center;
+            text-align: center; /* Por defecto, centrado para propiedades */
             line-height: 1.2;
         }
 
@@ -135,7 +141,7 @@
 
         .vertical-problem .operator-line {
             display: flex;
-            justify-content: center;
+            justify-content: center; /* Por defecto, centrado para propiedades */
             align-items: center;
             margin-bottom: 5px;
         }
@@ -770,7 +776,7 @@
             },
             {
                 title: "Elige tu Misión",
-                content: "En el mapa galáctico, verás diferentes planetas. Cada uno representa un tipo de problema matemático: sumas y restas, multiplicación o propiedades matemáticas."
+                content: "En el mapa galápto, verás diferentes planetas. Cada uno representa un tipo de problema matemático: sumas y restas, multiplicación o propiedades matemáticas."
             },
             {
                 title: "Resuelve Problemas",
@@ -993,7 +999,7 @@
                         hint = `La propiedad conmutativa de la multiplicación dice que el orden de los factores no altera el producto: a × b = b × a`;
                         break;
                     case 'identity_mult':
-                        hint = `El elemento neutro de la multiplicación es 1, porque cualquier número multiplicado por 1 es igual al mismo número: a × 1 = a`;
+                        hint = `El elemento neutro de la moltiplicación es 1, porque cualquier número multiplicado por 1 es igual al mismo número: a × 1 = a`;
                         break;
                     case 'distributive':
                         hint = `La propiedad distributiva dice que la multiplicación se distribuye sobre la suma: a × (b + c) = (a × b) + (a × c)`;
@@ -1370,7 +1376,7 @@
             const problemText = document.getElementById('problem-text');
             
             if (userData.currentTopic === 'properties') {
-                // Mostrar problema de propiedades de forma especial
+                // Para propiedades, el texto puede estar centrado
                 problemText.innerHTML = `
                     <div class="vertical-problem">
                         <div class="problem-property">${problem.propertyName}</div>
@@ -1378,9 +1384,9 @@
                     </div>
                 `;
             } else {
-                // Mostrar problema matemático en formato vertical
+                // Para operaciones aritméticas, alinear a la derecha
                 problemText.innerHTML = `
-                    <div class="vertical-problem">
+                    <div class="vertical-problem arithmetic-layout">
                         <div class="number">${problem.a}</div>
                         <div class="operator-line">
                             <span class="operator">${problem.operation}</span>
@@ -1820,19 +1826,15 @@
             });
             document.querySelector(`.theme-${theme}`).classList.add('active');
         }
-    </script>
 
-    <!-- --- INICIO DEL SCRIPT PARA REGISTRAR EL SERVICE WORKER --- -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('Service Worker registrado.', reg))
-                    .catch(err => console.log('Error al registrar Service Worker.', err));
-            });
-        }
+    // --- INICIO DEL SCRIPT PARA REGISTRAR EL SERVICE WORKER ---
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registrado.', reg))
+                .catch(err => console.log('Error al registrar Service Worker.', err));
+        });
+    }
     </script>
-    <!-- --- FIN DEL SCRIPT PARA REGISTRAR EL SERVICE WORKER --- -->
-
 </body>
 </html>
